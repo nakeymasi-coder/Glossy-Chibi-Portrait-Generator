@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlamorousGrammyGlowUp | AI Portrait Generator</title>
+  <style>
+    :root {
+      --royal-blue: #4F46E5;
+      --gold: #F59E0B;
+      --black: #000000;
+      --white: #FFFFFF;
+      --bg-1: #05070f;
+      --bg-2: #0d1020;
+      --border: rgba(255,255,255,0.14);
+      --text: #f8f9ff;
+      --muted: #c9cbe7;
+      --shadow: 0 18px 60px rgba(0,0,0,0.45);
+      --blue-glow: 0 0 0 1px rgba(79,70,229,0.35), 0 0 22px rgba(79,70,229,0.35);
+      --gold-glow: 0 0 0 1px rgba(245,158,11,0.35), 0 0 22px rgba(245,158,11,0.24);
+      --radius-xl: 26px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(79,70,229,0.35), transparent 26%),
+        radial-gradient(circle at top right, rgba(245,158,11,0.2), transparent 24%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2) 52%, #090909 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 260px;
+      height: 260px;
+      top: 5%;
+      left: -60px;
+      background: rgba(79,70,229,0.2);
+    }
+
+    body::after {
+      width: 320px;
+      height: 320px;
+      right: -100px;
+      bottom: 8%;
+      background: rgba(245,158,11,0.12);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .hero,
+    .panel {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow), var(--blue-glow);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.06), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(245,158,11,0.18), transparent 18%),
+        radial-gradient(circle at 15% 10%, rgba(79,70,229,0.2), transparent 20%);
+      pointer-events: none;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245,158,11,0.35);
+      background: rgba(245,158,11,0.12);
+      color: var(--white);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      margin-bottom: 16px;
+      box-shadow: var(--gold-glow);
+    }
+
+    .hero-grid,
+    .layout {
+      display: grid;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .hero-grid { grid-template-columns: 1.3fr 0.9fr; }
+    .layout { grid-template-columns: 1.2fr 0.8fr; }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, var(--white), #cfd3ff 35%, #f7c76e 85%, var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p,
+    .footer-note,
+    .tiny-note,
+    .status-bar,
+    .panel-header span {
+      color: var(--muted);
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .hero-card,
+    .stat,
+    .test-panel,
+    .hero-list li {
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+    }
+
+    .hero-card { padding: 20px; }
+
+    .hero-card h2,
+    .stat strong,
+    .test-panel summary {
+      color: var(--gold);
+    }
+
+    .hero-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hero-list li {
+      padding: 12px 14px;
+      font-size: 0.95rem;
+    }
+
+    .panel-header,
+    .section,
+    .output-body,
+    .footer-note,
+    .prompt-meta,
+    .actions {
+      padding: 18px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(90deg, rgba(79,70,229,0.18), rgba(245,158,11,0.08));
+    }
+
+    .panel-header h2,
+    .section-title { margin: 0; }
+
+    .section {
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .section:last-child { border-bottom: 0; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.98rem;
+      color: var(--white);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), #ffd585);
+      box-shadow: var(--gold-glow);
+      flex: none;
+    }
+
+    .fields,
+    .actions,
+    .prompt-meta {
+      display: grid;
+      gap: 16px;
+    }
+
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .actions,
+    .prompt-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.88rem;
+      color: #eef0ff;
+      font-weight: 600;
+    }
+
+    select,
+    textarea,
+    button {
+      width: 100%;
+      border-radius: var(--radius-md);
+      font: inherit;
+    }
+
+    select,
+    textarea {
+      border: 1px solid rgba(255,255,255,0.12);
+      outline: none;
+      color: var(--white);
+      background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
+      padding: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      transition: 0.22s ease;
+    }
+
+    select:hover,
+    textarea:hover {
+      border-color: rgba(245,158,11,0.35);
+    }
+
+    select:focus,
+    textarea:focus {
+      border-color: rgba(79,70,229,0.75);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.18), 0 0 20px rgba(79,70,229,0.22);
+    }
+
+    select option {
+      color: #111827;
+      background: #ffffff;
+    }
+
+    .actions {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      color: var(--white);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal-blue), #6f68ff 55%, #8f8aff);
+      box-shadow: var(--blue-glow), 0 18px 35px rgba(79,70,229,0.28);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #161616, #232323 60%, #2d2d2d);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b46d00, var(--gold) 55%, #ffcc70);
+      color: #141414;
+      box-shadow: var(--gold-glow), 0 18px 35px rgba(245,158,11,0.28);
+    }
+
+    .output-wrap {
+      position: sticky;
+      top: 24px;
+    }
+
+    .stat { padding: 12px 14px; }
+
+    .stat strong {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    textarea {
+      min-height: 360px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .status-success { color: #bbf7d0; }
+    .status-error { color: #fecaca; }
+    .status-info { color: #dbeafe; }
+
+    .platforms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .platform {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .tiny-note,
+    .footer-note {
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .test-panel {
+      margin-top: 16px;
+      padding: 14px;
+    }
+
+    .test-panel summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .test-results {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.88rem;
+    }
+
+    .test-results li.pass { color: #bbf7d0; }
+    .test-results li.fail { color: #fecaca; }
+
+    .hidden { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid,
+      .layout { grid-template-columns: 1fr; }
+      .output-wrap { position: static; }
+    }
+
+    @media (max-width: 820px) {
+      .fields,
+      .actions,
+      .prompt-meta,
+      .hero-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .app { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div class="brand-chip">GlamorousGrammyGlowUp • Luxury AI Creator Tool</div>
+
+      <div class="hero-grid">
+        <div>
+          <h1><span class="gradient-text">Glossy Chibi Portrait Generator</span></h1>
+          <p>
+            Build bold, glossy, high-end AI portrait prompts in your GlamorousGrammyGlowUp brand vibe.
+            I upgraded the shoe options so they actually hit: Nikes, Jordans, designer heels, luxury boots, streetwear kicks, and more.
+          </p>
+        </div>
+        <div class="hero-card">
+          <h2>Brand Fit</h2>
+          <ul class="hero-list">
+            <li>Royal blue + gold luxury palette</li>
+            <li>Bold, glossy, modern UI</li>
+            <li>Gender-aware prompt logic</li>
+            <li>Better shoe options</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Portrait Builder</h2>
+            <span>Random stays varied. Shoes don’t suck anymore.</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title"><span class="dot"></span>Core Setup</h3>
+          <div class="fields">
+            <div class="field full">
+              <label for="gender">Gender</label>
+              <select id="gender"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title"><span class="dot"></span>Character Customization</h3>
+          <div class="fields">
+            <div class="field"><label for="race">Race / Ethnicity</label><select id="race"></select></div>
+            <div class="field"><label for="eyeColor">Eye Color</label><select id="eyeColor"></select></div>
+            <div class="field"><label for="hairStyle">Hair Style</label><select id="hairStyle"></select></div>
+            <div class="field"><label for="hairColor">Hair Color</label><select id="hairColor"></select></div>
+            <div class="field"><label for="skinTone">Skin Tone</label><select id="skinTone"></select></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title"><span class="dot"></span>Fashion</h3>
+          <div class="fields">
+            <div class="field"><label for="tops">Tops</label><select id="tops"></select></div>
+            <div class="field"><label for="bottoms">Bottoms</label><select id="bottoms"></select></div>
+            <div class="field hidden" id="dressesField"><label for="dresses">Dresses</label><select id="dresses"></select></div>
+            <div class="field"><label for="shoes">Shoes</label><select id="shoes"></select></div>
+            <div class="field"><label for="accessories">Accessories</label><select id="accessories"></select></div>
+            <div class="field"><label for="jewelry">Jewelry</label><select id="jewelry"></select></div>
+          </div>
+        </div>
+
+        <div class="section" id="femaleBeautySection">
+          <h3 class="section-title"><span class="dot"></span>Female Beauty</h3>
+          <div class="fields">
+            <div class="field"><label for="lashes">Lashes</label><select id="lashes"></select></div>
+            <div class="field"><label for="lipStyle">Lip Style</label><select id="lipStyle"></select></div>
+            <div class="field"><label for="makeupStyle">Makeup Style</label><select id="makeupStyle"></select></div>
+            <div class="field"><label for="hairEdges">Hair Edges</label><select id="hairEdges"></select></div>
+          </div>
+        </div>
+
+        <div class="section hidden" id="maleGroomingSection">
+          <h3 class="section-title"><span class="dot"></span>Male Grooming</h3>
+          <div class="fields">
+            <div class="field"><label for="facialHair">Facial Hair</label><select id="facialHair"></select></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3 class="section-title"><span class="dot"></span>Pose + Camera + Scene</h3>
+          <div class="fields">
+            <div class="field"><label for="pose">Pose</label><select id="pose"></select></div>
+            <div class="field"><label for="camera">Camera</label><select id="camera"></select></div>
+            <div class="field"><label for="lighting">Lighting</label><select id="lighting"></select></div>
+            <div class="field"><label for="background">Background</label><select id="background"></select></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" id="generateBtn" type="button">Generate Prompt</button>
+          <button class="btn-gold" id="copyBtn" type="button">Copy Prompt</button>
+          <button class="btn-secondary" id="randomizeBtn" type="button">Randomize Options</button>
+          <button class="btn-secondary" id="clearBtn" type="button">Clear All</button>
+        </div>
+      </section>
+
+      <aside class="panel output-wrap">
+        <div class="panel-header">
+          <div>
+            <h2>Generated Prompt</h2>
+            <span>Copy and paste into your image platform.</span>
+          </div>
+        </div>
+
+        <div class="prompt-meta">
+          <div class="stat">
+            <strong>Female Output</strong>
+            <span>Glossy glam, dramatic eyes, luxe beauty details.</span>
+          </div>
+          <div class="stat">
+            <strong>Male Output</strong>
+            <span>Sharper features, confident swagger, stronger styling language.</span>
+          </div>
+        </div>
+
+        <div class="output-body">
+          <div class="field full">
+            <label for="promptOutput">Prompt Output</label>
+            <textarea id="promptOutput" placeholder="Your generated prompt will show up here..."></textarea>
+          </div>
+
+          <div id="statusBar" class="status-bar status-info" aria-live="polite"></div>
+
+          <div class="platforms">
+            <span class="platform">Gemini</span>
+            <span class="platform">ChatGPT</span>
+            <span class="platform">Midjourney</span>
+            <span class="platform">Leonardo AI</span>
+            <span class="platform">Ideogram</span>
+          </div>
+
+          <p class="tiny-note">
+            Shoes now include actual brand-style heat like Air Force 1s, Jordans, Dunks, Yeezy-style knit runners, red bottoms, and luxe designer boots.
+          </p>
+
+          <details class="test-panel">
+            <summary>Built-in sanity tests</summary>
+            <ol id="testResults" class="test-results"></ol>
+          </details>
+        </div>
+
+        <div class="footer-note">
+          GlamorousGrammyGlowUp stands for bold creativity, glam presentation, and beginner-friendly AI tools that help creators build beautiful digital products.
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const data = {
+      gender: ["Female", "Male"],
+
+      race: [
+        "None","Afro-Caribbean","African American","Asian","Black British","Caribbean","East African","East Asian","European","Filipina","Indigenous","Latina","Mediterranean","Middle Eastern","Mixed Heritage","Native American","North African","Pacific Islander","Persian","South Asian"
+      ],
+
+      eyeColor: [
+        "None","Amber","Black","Blue","Chocolate Brown","Copper","Emerald Green","Golden Hazel","Gray","Honey Brown","Ice Blue","Lavender","Light Brown","Olive Green","Onyx","Sapphire Blue","Silver Gray","Teal","Violet","Warm Hazel"
+      ],
+
+      femaleHairStyles: [
+        "None","Afro Puff","Asymmetrical Bob","Barrel Curl Ponytail","Blunt Cut Bob","Body Wave Layers","Boho Braids","Box Braids","Bubble Ponytail","Butterfly Locs","Cherry Cola Curls","Cornrows","Crimped Waves","Curly High Ponytail","Double Dutch Braids","Face Framing Layers","Feathered Layers","Finger Waves","Flip Bob","Glam Space Buns","Half Up Half Down","Hollywood Waves","Jumbo Braids","Knotless Braids","Layered Silk Press","Long Sleek Ponytail","Loose Curls","Messy Top Knot","Micro Braids","Middle Part Blowout","Milkmaid Braids","Pineapple Updo","Pixie Cut","Ribbon Ponytail","Romantic Curls","Silk Press","Sleek Low Bun","Straight Middle Part","Top Knot Bun","Twisted Crown Updo","Voluminous Blowout","Waterfall Braid","Wet Look Waves","Wolf Cut"
+      ],
+
+      maleHairStyles: [
+        "None","Afro Taper","Blowout Fade","Braided Top Knot","Braid Row Design","Brush Cut","Burst Fade","Buzz Cut","Caesar Cut","Classic Taper","Coil Twist Top","Comb Over Fade","Cornrow Braids","Crew Cut","Curly Drop Fade","Curly Frohawk","Dreadlock Ponytail","Dreadlocks","Edgar Cut","Finger Coil Fade","Flat Top","French Crop","Frohawk","High Top Fade","Loc Bun","Loc Petals","Low Fade Waves","Man Bun","Medium Twists","Messy Textured Crop","Mini Twist Fade","Mohawk Fade","Pompadour Fade","S Curl Fade","Shaggy Layers","Short Sponge Twists","Side Part Taper","Slick Back Undercut","South of France Fade","Taper Fade","Temple Fade","Textured Quiff","Two Strand Twists","Waves"
+      ],
+
+      hairColor: [
+        "None","Ash Blonde","Black","Blue Black","Burgundy","Caramel Brown","Cherry Red","Chocolate Brown","Copper","Dark Auburn","Golden Blonde","Honey Blonde","Jet Black","Lavender","Midnight Blue","Pink Ombre","Platinum Blonde","Rose Gold","Silver","Teal"
+      ],
+
+      skinTone: [
+        "None","Almond Beige","Bronze Glow","Caramel","Chestnut Brown","Cocoa Satin","Cool Beige","Deep Espresso","Ebony Velvet","Golden Brown","Honey Glow","Ivory Beige","Mahogany","Medium Brown","Mocha","Olive Tan","Porcelain","Rich Umber","Soft Tan","Warm Brown"
+      ],
+
+      topsFemale: [
+        "None","Athleisure Zip Jacket","Bling Bustier Top","Bomber Jacket","Corset Top","Cropped Denim Jacket","Cropped Hoodie","Crystal Mesh Top","Faux Fur Jacket","Glitter Graphic Tee","Halter Top","Leather Moto Jacket","Off Shoulder Knit Top","Oversized Jersey Top","Puffer Vest","Rhinestone Bodysuit","Satin Blouse","Sequin Crop Top","Tube Top","Varsity Jacket"
+      ],
+
+      topsMale: [
+        "None","Athleisure Zip Jacket","Bomber Jacket","Button Up Shirt","Cargo Vest","Classic Hoodie","Denim Jacket","Designer Tracksuit Top","Fitted Long Sleeve","Graphic Tee","Leather Moto Jacket","Mesh Jersey Top","Open Collar Shirt","Oversized Tee","Puffer Jacket","Racing Jacket","Silk Camp Shirt","Sleeveless Tank","Varsity Jacket","Velour Track Jacket"
+      ],
+
+      bottomsFemale: [
+        "None","Cargo Pants","Denim Mini Skirt","Distressed Jeans","Flare Pants","Leather Mini Skirt","Leather Pants","Parachute Pants","Pleated Mini Skirt","Rhinestone Shorts","Ruched Skirt","Satin Joggers","Sequin Shorts","Skinny Jeans","Split Hem Pants","Stacked Leggings","Sweat Shorts","Track Pants","Wide Leg Jeans","Yoga Flare Pants"
+      ],
+
+      bottomsMale: [
+        "None","Athletic Shorts","Baggy Jeans","Cargo Pants","Denim Shorts","Distressed Jeans","Drawstring Trousers","Jogger Pants","Leather Pants","Loose Fit Jeans","Parachute Pants","Slim Fit Trousers","Stacked Denim","Streetwear Shorts","Sweatpants","Tailored Shorts","Track Pants","Utility Pants","Wide Leg Pants","Workwear Trousers"
+      ],
+
+      dresses: [
+        "None","Baby Doll Dress","Bodycon Dress","Corset Mini Dress","Cutout Dress","Denim Dress","Feather Trim Dress","Glitter Slip Dress","Halter Mini Dress","Hoodie Dress","Mesh Overlay Dress","Off Shoulder Dress","Rhinestone Fringe Dress","Satin Wrap Dress","Sequin Mini Dress","Shirt Dress","Streetwear Maxi Dress","Sweater Dress","T Shirt Dress","Tube Dress"
+      ],
+
+      shoesFemale: [
+        "None",
+        "Alexander McQueen Oversized Sneakers",
+        "Balenciaga Triple S Sneakers",
+        "Bottega Veneta Stretch Heels",
+        "Christian Louboutin Red Bottom Heels",
+        "Chunky Platform Combat Boots",
+        "Classic Converse High Tops",
+        "Designer Monogram Slides",
+        "Dior J'Adior Heels",
+        "Glitter Platform Heels",
+        "Gucci Ace Sneakers",
+        "Jordan 1 High Tops",
+        "Jordan 4 Retro Sneakers",
+        "Louis Vuitton Archlight Sneakers",
+        "Nike Air Force 1s",
+        "Nike Dunk Lows",
+        "Prada Combat Boots",
+        "Strappy Metallic Stilettos",
+        "Valentino Rockstud Heels",
+        "Yeezy Style Knit Runners"
+      ],
+
+      shoesMale: [
+        "None",
+        "Alexander McQueen Oversized Sneakers",
+        "Balenciaga Track Sneakers",
+        "Chelsea Leather Boots",
+        "Classic Converse High Tops",
+        "Designer Monogram Loafers",
+        "Dior B23 High Tops",
+        "Fear of God Style Sneakers",
+        "Gucci Ace Sneakers",
+        "Jordan 1 High Tops",
+        "Jordan 4 Retro Sneakers",
+        "Louis Vuitton Trainer Sneakers",
+        "Nike Air Force 1s",
+        "Nike Dunk Lows",
+        "Nike SB Dunks",
+        "Off White Style Sneakers",
+        "Prada Downtown Sneakers",
+        "Timberland Style Boots",
+        "Travis Scott Style Jordans",
+        "Yeezy Style Knit Runners"
+      ],
+
+      accessoriesFemale: [
+        "None","Bedazzled Phone","Charm Belt","Decorative Hair Clips","Fuzzy Handbag","Heart Sunglasses","Mini Purse","Phone Case Charm","Rhinestone Belt","Shoulder Bag","Sparkly Visor","Statement Hat","Waist Chain","Wrist Cuffs","Y2K Shoulder Bag","Glossy Clutch","Crystal Hair Pins","Charm Phone Strap","Fashion Fan","Bling Compact Mirror"
+      ],
+
+      accessoriesMale: [
+        "None","Aviator Sunglasses","Bandana","Chain Wallet","Crossbody Bag","Designer Backpack","Fingerless Gloves","Luxury Watch","Phone Holster","Printed Headband","Racing Gloves","Shoulder Bag","Snapback Hat","Statement Shades","Streetwear Beanie","Sunglasses","Tech Messenger Bag","Utility Belt","Wrist Cuffs","Zip Pouch"
+      ],
+
+      jewelryFemale: [
+        "None","Anklet","Bangle Stack","Body Chain","Charm Bracelet","Choker Necklace","Chunky Ring Set","Crystal Ear Cuffs","Diamond Studs","Gemstone Ring","Gold Hoops","Layered Chains","Nameplate Necklace","Pearl Choker","Rhinestone Earrings","Rose Gold Bangles","Statement Necklace","Tennis Bracelet","Waist Beads","Heart Pendant"
+      ],
+
+      jewelryMale: [
+        "None","Box Chain","Chunky Ring Set","Cuban Link Chain","Diamond Studs","Dog Tag Chain","Gold Rope Chain","Iced Out Watch","Layered Chains","Minimal Signet Ring","Nameplate Chain","Onyx Ring","Pendant Necklace","Rope Chain","Silver Cuff","Stacked Bracelets","Statement Ring","Steel Chain","Tennis Chain","Wristwatch"
+      ],
+
+      lashesFemale: [
+        "None","Anime Wispy Lashes","Baby Doll Lashes","Bold Volume Lashes","Classic Glam Lashes","Curl Lift Lashes","Dramatic Cat Eye Lashes","Feathered Lashes","Flutter Lashes","Foxy Eye Lashes","Long Wispy Lashes","Mega Volume Lashes","Natural Flare Lashes","Open Eye Lashes","Rounded Doll Lashes","Separated Spiky Lashes","Short Glam Lashes","Soft Wispy Lashes","Textured Volume Lashes","Wispy Hybrid Lashes"
+      ],
+
+      lipStyleFemale: [
+        "None","Cherry Gloss Lips","Clear Glass Lips","Deep Cocoa Gloss Lips","Glossy Nude Lips","Gradient Gloss Lips","High Shine Pink Lips","Hot Coral Gloss Lips","Juicy Berry Lips","Metallic Rose Lips","Mauve Gloss Lips","Mocha Lined Lips","Peach Glaze Lips","Plum Shine Lips","Rose Brown Lips","Soft Blush Lips","Sparkle Gloss Lips","Toffee Gloss Lips","Vinyl Red Lips","Wet Gloss Lips"
+      ],
+
+      makeupStyleFemale: [
+        "None","Blush Draping","Bronzed Glam","Clean Girl Glam","Color Pop Glam","Cut Crease Glam","Dewy Soft Glam","Editorial Glow","Glossy Skin Glam","Gold Accent Glam","Monochrome Glam","Natural Beat","Prismatic Highlight Glam","Rose Gold Glam","Smoky Eye Glam","Soft Matte Glam","Sunset Glam","Under Eye Sparkle Glam","Vintage Glam","Y2K Frosted Glam"
+      ],
+
+      hairEdgesFemale: [
+        "None","Clean Natural Edges","Curled Baby Hairs","Defined Side Swoop Edges","Dramatic Swirl Edges","Extra Glossy Edges","Feathered Edges","Finger Wave Edges","Heart Shaped Edges","Laid Curved Edges","Minimal Sleek Edges","Micro Swirl Edges","S Shape Edges","Sharp Sculpted Edges","Soft Spiral Edges","Star Pattern Edges","Styled Temple Edges","Sweep Across Edges","Ultra Laid Edges","Wave Pattern Edges"
+      ],
+
+      facialHairMale: [
+        "None","Anchored Beard","Balbo Beard","Chevron Mustache","Chin Strap","Circle Beard","Designer Stubble","Extended Goatee","Full Beard","Goatee","Handlebar Mustache","Heavy Stubble","Light Mustache","Pencil Mustache","Royal Beard","Shadow Fade Beard","Short Boxed Beard","Soul Patch","Trimmed Beard","Van Dyke"
+      ],
+
+      pose: [
+        "None","Arms Crossed Pose","Dance Pose","Dynamic Action Shot","Hand On Hip Pose","Jump Pose","Lean Pose","Model Stance Pose","Over The Shoulder Pose","Peace Sign Pose","Phone Selfie Pose","Pointing Pose","Power Pose","Runway Pose","Sitting Pose","Spin Pose","Standing Pose","Step Forward Pose","Victory Pose","Walking Pose"
+      ],
+
+      camera: [
+        "None","Close Up Shot","Dutch Tilt Shot","Dynamic Action Shot","Fashion Editorial Shot","Full Body Shot","Head To Toe Shot","Hero Shot","High Angle Shot","Low Angle Power Shot","Macro Glam Shot","Over The Shoulder Shot","Portrait Shot","Runway Camera Shot","Side Profile Shot","Street Photography Shot","Studio Portrait Shot","Three Quarter Shot","Top Down Dramatic Shot","Wide Cinematic Shot"
+      ],
+
+      lighting: [
+        "None","Aurora Glow","Backlit Silhouette","Cinematic HDR Lighting","Crystal Reflection Lighting","Cyberpunk Lighting","Diamond Sparkle Lighting","Fashion Runway Lighting","Golden Hour Glow","High Contrast Editorial","Holographic Lighting","Luxury Spotlight Lighting","Neon Glow","Night City Glow","Prismatic Lighting","Soft Beauty Lighting","Soft Glam Lighting","Studio Lighting","Sunset Glow Lighting","Volumetric God Rays"
+      ],
+
+      background: [
+        "None","Abstract Gold Foil","Chrome Liquid Background","City Skyline Night","Concert Backstage","Downtown Street Scene","Fashion Runway","Galaxy Swirl","Graffiti Street Wall","Graffiti Tunnel","Luxury Club Interior","Luxury Mansion","Luxury Penthouse","Music Video Stage","Neon City Street","Palm Tree Skyline","Sports Arena Tunnel","Studio Backdrop","Sunset Sky","Urban Rooftop"
+      ]
+    };
+
+    const ids = {
+      gender: document.getElementById("gender"),
+      race: document.getElementById("race"),
+      eyeColor: document.getElementById("eyeColor"),
+      hairStyle: document.getElementById("hairStyle"),
+      hairColor: document.getElementById("hairColor"),
+      skinTone: document.getElementById("skinTone"),
+      tops: document.getElementById("tops"),
+      bottoms: document.getElementById("bottoms"),
+      dresses: document.getElementById("dresses"),
+      dressesField: document.getElementById("dressesField"),
+      shoes: document.getElementById("shoes"),
+      accessories: document.getElementById("accessories"),
+      jewelry: document.getElementById("jewelry"),
+      femaleBeautySection: document.getElementById("femaleBeautySection"),
+      maleGroomingSection: document.getElementById("maleGroomingSection"),
+      lashes: document.getElementById("lashes"),
+      lipStyle: document.getElementById("lipStyle"),
+      makeupStyle: document.getElementById("makeupStyle"),
+      hairEdges: document.getElementById("hairEdges"),
+      facialHair: document.getElementById("facialHair"),
+      pose: document.getElementById("pose"),
+      camera: document.getElementById("camera"),
+      lighting: document.getElementById("lighting"),
+      background: document.getElementById("background"),
+      promptOutput: document.getElementById("promptOutput"),
+      statusBar: document.getElementById("statusBar"),
+      testResults: document.getElementById("testResults")
+    };
+
+    const buttons = {
+      generate: document.getElementById("generateBtn"),
+      copy: document.getElementById("copyBtn"),
+      randomize: document.getElementById("randomizeBtn"),
+      clear: document.getElementById("clearBtn")
+    };
+
+    const randomState = {
+      history: [],
+      maxHistory: 12,
+      optionPools: new Map()
+    };
+
+    function populateSelect(select, options, preserveValue = "None") {
+      const previous = preserveValue || select.value;
+      select.innerHTML = "";
+      options.forEach(option => {
+        const el = document.createElement("option");
+        el.value = option;
+        el.textContent = option;
+        select.appendChild(el);
+      });
+      select.value = options.includes(previous) ? previous : options[0];
+    }
+
+    function setStatus(message, type = "info") {
+      ids.statusBar.className = `status-bar status-${type}`;
+      ids.statusBar.textContent = message;
+    }
+
+    function selectedValue(id) {
+      const value = ids[id].value;
+      return value && value !== "None" ? value : null;
+    }
+
+    function getPoolKey(fieldName, options) {
+      return `${fieldName}::${options.join("|")}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getNextRandomValue(fieldName, options, { allowNone = false, biasNone = 0.18 } = {}) {
+      let source = allowNone ? [...options] : options.filter(item => item !== "None");
+      if (!source.length) return "None";
+
+      if (allowNone && source.includes("None") && Math.random() > biasNone) {
+        source = source.filter(item => item !== "None");
+      }
+
+      const key = getPoolKey(fieldName, source);
+      let pool = randomState.optionPools.get(key);
+
+      if (!pool || pool.length === 0) {
+        pool = shuffleArray(source);
+      }
+
+      const nextValue = pool.pop();
+      randomState.optionPools.set(key, pool);
+      return nextValue;
+    }
+
+    function buildCurrentSignature() {
+      return [
+        ids.gender.value,
+        ids.race.value,
+        ids.eyeColor.value,
+        ids.hairStyle.value,
+        ids.hairColor.value,
+        ids.skinTone.value,
+        ids.tops.value,
+        ids.bottoms.value,
+        ids.dresses.value,
+        ids.shoes.value,
+        ids.accessories.value,
+        ids.jewelry.value,
+        ids.lashes.value,
+        ids.lipStyle.value,
+        ids.makeupStyle.value,
+        ids.hairEdges.value,
+        ids.facialHair.value,
+        ids.pose.value,
+        ids.camera.value,
+        ids.lighting.value,
+        ids.background.value
+      ].join("||");
+    }
+
+    function isRecentSignature(signature) {
+      return randomState.history.includes(signature);
+    }
+
+    function rememberSignature(signature) {
+      randomState.history.push(signature);
+      if (randomState.history.length > randomState.maxHistory) {
+        randomState.history.shift();
+      }
+    }
+
+    function populateAll() {
+      populateSelect(ids.gender, data.gender, "Female");
+      populateSelect(ids.race, data.race);
+      populateSelect(ids.eyeColor, data.eyeColor);
+      populateSelect(ids.hairColor, data.hairColor);
+      populateSelect(ids.skinTone, data.skinTone);
+      populateSelect(ids.lashes, data.lashesFemale);
+      populateSelect(ids.lipStyle, data.lipStyleFemale);
+      populateSelect(ids.makeupStyle, data.makeupStyleFemale);
+      populateSelect(ids.hairEdges, data.hairEdgesFemale);
+      populateSelect(ids.facialHair, data.facialHairMale);
+      populateSelect(ids.pose, data.pose);
+      populateSelect(ids.camera, data.camera);
+      populateSelect(ids.lighting, data.lighting);
+      populateSelect(ids.background, data.background);
+      populateSelect(ids.dresses, data.dresses);
+      updateGenderFields();
+    }
+
+    function updateGenderFields() {
+      const isFemale = ids.gender.value === "Female";
+
+      populateSelect(
+        ids.hairStyle,
+        isFemale ? data.femaleHairStyles : data.maleHairStyles,
+        ids.hairStyle.value || "None"
+      );
+
+      populateSelect(
+        ids.tops,
+        isFemale ? data.topsFemale : data.topsMale,
+        ids.tops.value || "None"
+      );
+
+      populateSelect(
+        ids.bottoms,
+        isFemale ? data.bottomsFemale : data.bottomsMale,
+        ids.bottoms.value || "None"
+      );
+
+      populateSelect(
+        ids.shoes,
+        isFemale ? data.shoesFemale : data.shoesMale,
+        ids.shoes.value || "None"
+      );
+
+      populateSelect(
+        ids.accessories,
+        isFemale ? data.accessoriesFemale : data.accessoriesMale,
+        ids.accessories.value || "None"
+      );
+
+      populateSelect(
+        ids.jewelry,
+        isFemale ? data.jewelryFemale : data.jewelryMale,
+        ids.jewelry.value || "None"
+      );
+
+      ids.dressesField.classList.toggle("hidden", !isFemale);
+      ids.femaleBeautySection.classList.toggle("hidden", !isFemale);
+      ids.maleGroomingSection.classList.toggle("hidden", isFemale);
+
+      if (!isFemale) {
+        ids.dresses.value = "None";
+        ids.lashes.value = "None";
+        ids.lipStyle.value = "None";
+        ids.makeupStyle.value = "None";
+        ids.hairEdges.value = "None";
+      } else {
+        ids.facialHair.value = "None";
+      }
+    }
+
+    function buildOutfit(gender) {
+      const top = selectedValue("tops");
+      const bottom = selectedValue("bottoms");
+      const dress = selectedValue("dresses");
+      const shoes = selectedValue("shoes") || "stylish sneakers";
+
+      if (gender === "Female" && dress) return `dressed in a ${dress} with ${shoes}`;
+      if (top && bottom) return `dressed in ${top} and ${bottom} with ${shoes}`;
+      if (top && !bottom) return `dressed in ${top} with ${shoes}`;
+      if (!top && bottom) return `dressed in ${bottom} with ${shoes}`;
+      return `dressed in stylish streetwear with ${shoes}`;
+    }
+
+    function buildPrompt() {
+      const gender = ids.gender.value || "Female";
+      const genderText = gender.toLowerCase();
+      const isFemale = gender === "Female";
+      const race = selectedValue("race") || "glamorous mixed-heritage";
+      const skinTone = selectedValue("skinTone") || "caramel";
+      const eyeColor = selectedValue("eyeColor") || "warm brown";
+      const hairStyle = selectedValue("hairStyle") || (isFemale ? "long sleek ponytail" : "taper fade");
+      const hairColor = selectedValue("hairColor") || "rich dark brown";
+      const accessories = selectedValue("accessories") || (isFemale ? "glam charm accessories" : "streetwear accessories");
+      const jewelry = selectedValue("jewelry") || (isFemale ? "gold hoops and layered chains" : "a rope chain and a watch");
+      const pose = selectedValue("pose") || "standing pose";
+      const background = selectedValue("background") || "concert backstage";
+      const lighting = selectedValue("lighting") || (isFemale ? "soft glam lighting" : "high contrast editorial");
+      const camera = selectedValue("camera") || "full body shot";
+      const outfit = buildOutfit(gender);
+
+      if (isFemale) {
+        const lashes = selectedValue("lashes") || "dramatic lashes";
+        const lipStyle = selectedValue("lipStyle") || "glossy lips";
+        const makeup = selectedValue("makeupStyle") || "glossy skin glam";
+        const edges = selectedValue("hairEdges");
+        const femaleFinish = "High shine skin highlights, glossy lips, oversized expressive eyes, confident attitude, vibrant lighting, cinematic contrast, and playful energy.";
+
+        return `Glossy ultra-edgy exaggerated chibi style illustration of a confident ${genderText} with ${race} features, ${skinTone} skin tone, ${eyeColor} eyes with ${lashes}, ${lipStyle}, wearing ${hairStyle} hairstyle in ${hairColor}${edges ? `, with ${edges}` : ""}, ${outfit}, accessories include ${accessories} and ${jewelry}. Makeup style ${makeup}. Pose: ${pose}. Background: ${background}. Lighting: ${lighting}. Camera angle: ${camera}. Full body visible with head fully in frame. ${femaleFinish} Rendered in glossy 3D chibi cartoon style with bold outlines, ultra smooth airbrushed shading, luminous glow, cinematic contrast, vibrant color, professional digital illustration.`;
+      }
+
+      const facialHair = selectedValue("facialHair");
+      const maleFinish = "Defined jawline, sharp confident eyes, athletic body language, masculine swagger, strong stance, crisp styling, clean contrast, and powerful energy.";
+      return `Glossy ultra-edgy exaggerated chibi style illustration of a confident ${genderText} with ${race} features, ${skinTone} skin tone, ${eyeColor} eyes, wearing ${hairStyle} hairstyle in ${hairColor}${facialHair ? ` with ${facialHair}` : ""}, ${outfit}, accessories include ${accessories} and ${jewelry}. Pose: ${pose}. Background: ${background}. Lighting: ${lighting}. Camera angle: ${camera}. Full body visible with head fully in frame. ${maleFinish} Rendered in glossy 3D chibi cartoon style with bold outlines, ultra smooth airbrushed shading, luminous glow, cinematic contrast, vibrant color, professional digital illustration.`;
+    }
+
+    async function copyWithClipboardApi(text) {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+
+    function copyWithExecCommand(text) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.className = "sr-only";
+      document.body.appendChild(helper);
+      helper.focus();
+      helper.select();
+      helper.setSelectionRange(0, helper.value.length);
+
+      let succeeded = false;
+      try {
+        succeeded = document.execCommand("copy");
+      } catch {
+        succeeded = false;
+      }
+
+      document.body.removeChild(helper);
+      return succeeded;
+    }
+
+    async function copyPrompt() {
+      const text = ids.promptOutput.value.trim();
+      if (!text) {
+        setStatus("Generate a prompt first, then copy it.", "error");
+        return;
+      }
+
+      const original = buttons.copy.textContent;
+      buttons.copy.disabled = true;
+      buttons.copy.textContent = "Copying...";
+
+      try {
+        await copyWithClipboardApi(text);
+        buttons.copy.textContent = "Copied";
+        setStatus("Prompt copied to your clipboard.", "success");
+      } catch {
+        const fallbackWorked = copyWithExecCommand(text);
+        if (fallbackWorked) {
+          buttons.copy.textContent = "Copied";
+          setStatus("Prompt copied using fallback mode.", "success");
+        } else {
+          ids.promptOutput.focus();
+          ids.promptOutput.select();
+          ids.promptOutput.setSelectionRange(0, ids.promptOutput.value.length);
+          buttons.copy.textContent = "Select Text";
+          setStatus("Clipboard is blocked here. Your prompt is selected now. Press Ctrl+C or Cmd+C.", "error");
+        }
+      } finally {
+        setTimeout(() => {
+          buttons.copy.disabled = false;
+          buttons.copy.textContent = original;
+        }, 1600);
+      }
+    }
+
+    function applyRandomSet() {
+      const isFemale = getNextRandomValue("gender", data.gender, { allowNone: false }) === "Female";
+      ids.gender.value = isFemale ? "Female" : "Male";
+      updateGenderFields();
+
+      ids.race.value = getNextRandomValue("race", data.race);
+      ids.eyeColor.value = getNextRandomValue("eyeColor", data.eyeColor);
+      ids.hairStyle.value = getNextRandomValue("hairStyle", isFemale ? data.femaleHairStyles : data.maleHairStyles);
+      ids.hairColor.value = getNextRandomValue("hairColor", data.hairColor);
+      ids.skinTone.value = getNextRandomValue("skinTone", data.skinTone);
+
+      ids.tops.value = getNextRandomValue("tops", isFemale ? data.topsFemale : data.topsMale);
+      ids.bottoms.value = getNextRandomValue("bottoms", isFemale ? data.bottomsFemale : data.bottomsMale);
+      ids.shoes.value = getNextRandomValue("shoes", isFemale ? data.shoesFemale : data.shoesMale);
+      ids.accessories.value = getNextRandomValue("accessories", isFemale ? data.accessoriesFemale : data.accessoriesMale);
+      ids.jewelry.value = getNextRandomValue("jewelry", isFemale ? data.jewelryFemale : data.jewelryMale);
+
+      ids.pose.value = getNextRandomValue("pose", data.pose);
+      ids.camera.value = getNextRandomValue("camera", data.camera);
+      ids.lighting.value = getNextRandomValue("lighting", data.lighting);
+      ids.background.value = getNextRandomValue("background", data.background);
+
+      if (isFemale) {
+        ids.dresses.value = getNextRandomValue("dresses", data.dresses, { allowNone: true, biasNone: 0.45 });
+        ids.lashes.value = getNextRandomValue("lashes", data.lashesFemale);
+        ids.lipStyle.value = getNextRandomValue("lipStyle", data.lipStyleFemale);
+        ids.makeupStyle.value = getNextRandomValue("makeupStyle", data.makeupStyleFemale);
+        ids.hairEdges.value = getNextRandomValue("hairEdges", data.hairEdgesFemale, { allowNone: true, biasNone: 0.35 });
+        ids.facialHair.value = "None";
+      } else {
+        ids.dresses.value = "None";
+        ids.lashes.value = "None";
+        ids.lipStyle.value = "None";
+        ids.makeupStyle.value = "None";
+        ids.hairEdges.value = "None";
+        ids.facialHair.value = getNextRandomValue("facialHair", data.facialHairMale, { allowNone: true, biasNone: 0.4 });
+      }
+
+      ids.promptOutput.value = buildPrompt();
+    }
+
+    function randomizeAll() {
+      let tries = 0;
+      let signature = "";
+
+      do {
+        applyRandomSet();
+        signature = buildCurrentSignature();
+        tries += 1;
+      } while (isRecentSignature(signature) && tries < 10);
+
+      rememberSignature(signature);
+      setStatus(`Options randomized with deeper variation. Try ${tries}.`, "info");
+    }
+
+    function clearAll() {
+      ids.gender.value = "Female";
+      updateGenderFields();
+
+      [
+        "race","eyeColor","hairStyle","hairColor","skinTone","tops","bottoms","dresses","shoes",
+        "accessories","jewelry","lashes","lipStyle","makeupStyle","hairEdges","facialHair",
+        "pose","camera","lighting","background"
+      ].forEach(key => {
+        ids[key].value = "None";
+      });
+
+      ids.promptOutput.value = "";
+      setStatus("All options cleared.", "info");
+    }
+
+    function addTestResult(name, passed, details = "") {
+      const item = document.createElement("li");
+      item.className = passed ? "pass" : "fail";
+      item.textContent = `${passed ? "PASS" : "FAIL"} — ${name}${details ? `: ${details}` : ""}`;
+      ids.testResults.appendChild(item);
+    }
+
+    function assert(name, condition, details = "") {
+      addTestResult(name, Boolean(condition), details);
+    }
+
+    function runTests() {
+      ids.testResults.innerHTML = "";
+
+      ids.gender.value = "Female";
+      updateGenderFields();
+      assert("Female shoes include Nike Air Force 1s", Array.from(ids.shoes.options).some(opt => opt.value === "Nike Air Force 1s"));
+      assert("Female shoes include Christian Louboutin Red Bottom Heels", Array.from(ids.shoes.options).some(opt => opt.value === "Christian Louboutin Red Bottom Heels"));
+      assert("Female shoes count is 20", data.shoesFemale.length === 20, `got ${data.shoesFemale.length}`);
+
+      ids.gender.value = "Male";
+      updateGenderFields();
+      assert("Male shoes include Jordan 1 High Tops", Array.from(ids.shoes.options).some(opt => opt.value === "Jordan 1 High Tops"));
+      assert("Male shoes include Nike Dunk Lows", Array.from(ids.shoes.options).some(opt => opt.value === "Nike Dunk Lows"));
+      assert("Male shoes count is 20", data.shoesMale.length === 20, `got ${data.shoesMale.length}`);
+
+      const before = buildCurrentSignature();
+      randomizeAll();
+      const after = buildCurrentSignature();
+
+      assert("Randomize changes the signature", before !== after);
+      assert("Random history stores entries", randomState.history.length > 0, `got ${randomState.history.length}`);
+    }
+
+    ids.gender.addEventListener("change", () => {
+      updateGenderFields();
+      ids.promptOutput.value = buildPrompt();
+      setStatus("Gender updated. Shoe options switched too.", "info");
+    });
+
+    buttons.generate.addEventListener("click", () => {
+      ids.promptOutput.value = buildPrompt();
+      setStatus("Prompt generated.", "success");
+    });
+
+    buttons.copy.addEventListener("click", copyPrompt);
+    buttons.randomize.addEventListener("click", randomizeAll);
+    buttons.clear.addEventListener("click", clearAll);
+
+    [
+      "race","eyeColor","hairStyle","hairColor","skinTone","tops","bottoms","dresses","shoes",
+      "accessories","jewelry","lashes","lipStyle","makeupStyle","hairEdges","facialHair",
+      "pose","camera","lighting","background"
+    ].forEach(key => {
+      ids[key].addEventListener("change", () => {
+        ids.promptOutput.value = buildPrompt();
+      });
+    });
+
+    populateAll();
+    clearAll();
+    ids.promptOutput.value = buildPrompt();
+    setStatus("Ready. Build your glam prompt.", "info");
+    runTests();
+  </script>
+</body>
+</html>
